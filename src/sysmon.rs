@@ -170,7 +170,8 @@ fn read_loop(target: WindowTarget, msg: u32) {
         let celsius = sources.cpu_temp.then(crate::cputemp::read).flatten();
         crate::cpuhelper::want(sources.cpu_temp, celsius.is_some());
         items.extend(temperature_sensor(DeviceKind::Cpu, celsius));
-        if track_gpu {
+        if sources.gpu_temp {
+            // An idle or sleeping card is not asked: its last reading stays on the taskbar.
             items.extend(temperature_sensor(DeviceKind::Gpu, gpu_temp.sample(&active)));
         }
 
@@ -538,12 +539,19 @@ fn engine_times(before: Option<&EngineTimes>) -> (EngineTimes, CardAddresses) {
 struct GpuTemperature {
     cards: Vec<(u32, PciAddress)>,
     until_scan: u32,
+    /// The latest temperature read, shown while the card gives none.
+    last: Option<i32>,
 }
 
 impl GpuTemperature {
     fn refresh_cards(&mut self) {
         if self.until_scan == 0 {
-            self.cards = gpu_cards().unwrap_or_default();
+            let cards = gpu_cards().unwrap_or_default();
+            // Another set of cards: the kept reading may be of one that is gone.
+            if cards != self.cards {
+                self.last = None;
+            }
+            self.cards = cards;
             self.until_scan = ASK_ALL_EVERY;
         }
         self.until_scan -= 1;
@@ -554,7 +562,14 @@ impl GpuTemperature {
     }
 
     fn sample(&mut self, active: &[PciAddress]) -> Option<i32> {
-        kernel_temperature(temperature_targets(&self.cards, active, card_awake)?)
+        let reading = temperature_targets(&self.cards, active, card_awake).and_then(kernel_temperature);
+        self.keep(reading)
+    }
+
+    /// `reading`, or the one before it when there is none now.
+    fn keep(&mut self, reading: Option<i32>) -> Option<i32> {
+        self.last = reading.or(self.last);
+        self.last
     }
 }
 
@@ -807,6 +822,15 @@ mod tests {
             assert!((30..200).contains(&inked), "{inked}");
         }
         assert!(icons[0] != icons[1] && icons[1] != icons[2] && icons[0] != icons[2]);
+    }
+
+    #[test]
+    fn an_idle_card_keeps_its_last_temperature() {
+        let mut gpu = GpuTemperature::default();
+        assert_eq!(gpu.sample(&[]), None); // nothing was read yet
+        assert_eq!(gpu.keep(Some(51)), Some(51));
+        assert_eq!(gpu.sample(&[]), Some(51));
+        assert_eq!(gpu.keep(Some(48)), Some(48));
     }
 
     #[test]
