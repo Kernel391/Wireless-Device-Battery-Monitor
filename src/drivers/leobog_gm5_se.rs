@@ -1,5 +1,5 @@
 //! The LEOBOG GM5 SE receiver pushes report 09 roughly every three seconds. Byte 1 changed
-//! from 89 to 97 after charging (https://github.com/ferloom/Wireless-Device-Battery-Monitor/issues/1042).
+//! from 89 to 97 after charging (#1042).
 use crate::device::{DeviceKind, DeviceStatus, PollContext};
 use crate::hid::{HidColl, HidDev};
 

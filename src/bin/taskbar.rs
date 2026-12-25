@@ -44,10 +44,6 @@ use windows::core::w;
 const WM_POLL_DONE: u32 = WM_APP + 2;
 const WM_TRAY: u32 = WM_APP + 3;
 const WM_QUICK_DONE: u32 = WM_APP + 4;
-const WM_UPDATE_CHECKED: u32 = WM_APP + 5;
-const WM_UPDATE_DOWNLOADED: u32 = WM_APP + 6;
-/// The automatic check's own process ended: its exit code (see update_check_code).
-const WM_AUTO_CHECKED: u32 = WM_APP + 11;
 const WM_CPU_SET_UP: u32 = WM_APP + 12;
 const WM_CPU_REMOVED: u32 = WM_APP + 13;
 const WM_SHOW_UPDATED: u32 = WM_APP + 7;
@@ -98,7 +94,6 @@ const TIMER_PLACE: usize = 2;
 const TIMER_DEVCHANGE: usize = 3;
 const TIMER_BTWATCH: usize = 4;
 const TIMER_QUICK: usize = 5;
-const TIMER_AUTO_UPDATE: usize = 6;
 /// "Update finished" message shortly after the first start of an updated version.
 const TIMER_UPDATED: usize = 7;
 /// Frames of the hover card's fade / slide (~60 per second while it runs).
@@ -280,11 +275,6 @@ const CARD_AWAY_MS: u128 = 300;
 const CARD_CROSS_MS: f32 = 130.0;
 /// Strongest blur of the card's content during its animations (px at 100 % scaling).
 const BLUR_MAX: f32 = 6.0;
-/// Automatic update check this long after start-up; when the network is not up yet (e.g. right
-/// at sign-in) it is tried again every AUTO_UPDATE_RETRY_MS, at most AUTO_UPDATE_RETRIES times.
-const AUTO_UPDATE_DELAY_MS: u32 = 2_000;
-const AUTO_UPDATE_RETRY_MS: u32 = 15_000;
-const AUTO_UPDATE_RETRIES: u32 = 8;
 /// The right-click menu is open or being built: the strip shows no hover card, and — more
 /// importantly — must not pop out, hide or move while it owns the menu. A transient "no room"
 /// answer used to hide the owner, which dismissed the menu and left the widget seemingly dead
@@ -308,7 +298,6 @@ impl Drop for MenuGuard {
     }
 }
 
-static AUTO_UPDATE_TRIES: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
 /// How often receivers whose device is off or asleep are checked again.
 const QUICK_MS: u32 = 10_000;
 const WM_DEVICECHANGE_MSG: u32 = 0x0219;
@@ -331,23 +320,19 @@ const PBT_APMRESUMEAUTOMATIC: usize = 0x0012;
 const PBT_APMSUSPEND: usize = 0x0004;
 /// Battery refresh intervals offered in the menu, in minutes.
 const INTERVALS: [(u32, &str); 5] = [(1, n_("1 minute")), (5, n_("5 minutes")), (10, n_("10 minutes")), (30, n_("30 minutes")), (60, n_("1 hour"))];
-/// 30..34: menu ids 10 / 11 belong to ID_ICONS_MODE / ID_VERSIONS (issue #171).
+/// 30..34: menu id 10 belongs to ID_ICONS_MODE (issue #171).
 const ID_INTERVAL_BASE: usize = 30;
 const ID_ON_CHANGE: usize = 20;
 const MIN_GRACE_SEC: u64 = 150;
 const ID_EXIT: usize = 1;
 const ID_REFRESH_DEVICES: usize = 2;
 const ID_REFRESH_LEVELS: usize = 3;
-const ID_CHECK_UPDATES: usize = 4;
 const ID_REQUEST: usize = 5;
 const ID_FEEDBACK: usize = 560;
 const ID_HIDE_SIGN: usize = 561;
 const ID_AUTOSTART: usize = 6;
-const ID_AUTO_UPDATE: usize = 7;
 const ID_BACKGROUND: usize = 8;
-const ID_SILENT_UPDATE: usize = 9;
 const ID_ICONS_MODE: usize = 10;
-const ID_VERSIONS: usize = 11;
 const ID_DASHBOARD: usize = 12;
 const ID_COMPACT: usize = 13;
 const ID_SYSTEM_STATS: usize = 14;
@@ -464,10 +449,8 @@ const SIDE_LEFT: u32 = 1;
 const SIDE_ICONS: u32 = 2;
 const SIDE_BEFORE: u32 = 3;
 const SIDE_FREE: u32 = 4;
-/// "Help": the GitHub page and ID_HELP_RELEASE_FIRST + i for the latest releases.
+/// "Help": the GitHub page.
 const ID_HELP_GITHUB: usize = 200;
-const ID_HELP_RELEASE_FIRST: usize = 201;
-const HELP_RELEASES: usize = 5;
 const ID_HELP_DISCORD: usize = 207;
 /// The project's Discord server (a permanent invite).
 const DISCORD_URL: &str = "https://discord.gg/aVp2E7a9tb";
@@ -8745,52 +8728,6 @@ impl App {
     }
 }
 
-// ---- check for updates ---------------------------------------------------------------------
-
-/// A check or download is running (the menu item is greyed out meanwhile).
-static UPDATE_BUSY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-const UPDATE_TITLE: &str = n_("BatteryHub - Check for updates");
-
-/// The running check was started automatically: only "a new update is available" is shown.
-static UPDATE_SILENT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-/// The running download is a silent install: no message boxes, the setup runs without a window.
-static UPDATE_QUIET: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-
-fn check_for_updates(main: HWND, silent: bool) {
-    if UPDATE_BUSY.swap(true, std::sync::atomic::Ordering::Relaxed) {
-        return;
-    }
-    UPDATE_SILENT.store(silent, std::sync::atomic::Ordering::Relaxed);
-    batteryhub::window_results::spawn(main, WM_UPDATE_CHECKED, batteryhub::update::check);
-}
-
-fn retry_auto_update(main: HWND) {
-    if AUTO_UPDATE_TRIES.fetch_add(1, std::sync::atomic::Ordering::Relaxed) < AUTO_UPDATE_RETRIES {
-        unsafe {
-            SetTimer(Some(main), TIMER_AUTO_UPDATE, AUTO_UPDATE_RETRY_MS, None);
-        }
-    }
-}
-
-/// The exit code of `--update-check`: 0 nothing newer, 2 a newer version, 1 no answer.
-fn update_check_code(check: &batteryhub::update::Check) -> i32 {
-    use batteryhub::update::Check;
-    match check {
-        Check::UpToDate { .. } => 0,
-        Check::Available(_) => 2,
-        Check::Failed(_) => 1,
-    }
-}
-
-/// The automatic check, asked by a process of its own: the network libraries load into this one only
-/// when there is a version to download.
-fn auto_check(main: HWND) {
-    batteryhub::window_results::spawn(main, WM_AUTO_CHECKED, || {
-        let exe = std::env::current_exe().ok()?;
-        std::process::Command::new(exe).arg("--update-check").status().ok()?.code()
-    });
-}
-
 fn idle_pad_minutes() -> u32 {
     batteryhub::util::reg_get_dword(SETTINGS_KEY, "IdlePadMinutes").unwrap_or(0)
 }
@@ -8830,97 +8767,10 @@ fn remove_cpu_temperature(main: HWND, strip: HWND) {
 fn message(owner: HWND, text: &str, style: MESSAGEBOX_STYLE) -> MESSAGEBOX_RESULT {
     unsafe {
         let _ = SetForegroundWindow(owner);
-        MessageBoxW(Some(owner), &windows::core::HSTRING::from(text), &windows::core::HSTRING::from(tr(UPDATE_TITLE)), style | MB_SETFOREGROUND | MB_TOPMOST)
+        MessageBoxW(Some(owner), &windows::core::HSTRING::from(text), w!("BatteryHub"), style | MB_SETFOREGROUND | MB_TOPMOST)
     }
 }
 
-fn on_update_checked(main: HWND, check: batteryhub::update::Check) {
-    use batteryhub::install::{label_of, version_label};
-    use batteryhub::update::Check;
-    let silent = UPDATE_SILENT.swap(false, std::sync::atomic::Ordering::Relaxed);
-    if silent && !matches!(check, Check::Available(_)) {
-        UPDATE_BUSY.store(false, std::sync::atomic::Ordering::Relaxed);
-        if matches!(check, Check::Failed(_)) {
-            retry_auto_update(main);
-        }
-        return;
-    }
-    match check {
-        Check::UpToDate { latest } => {
-            UPDATE_BUSY.store(false, std::sync::atomic::Ordering::Relaxed);
-            message(
-                main,
-                &trf(
-                    "No new updates.\n\nYou have the latest version ({current}).\nLatest release on GitHub: {latest}.",
-                    &[("current", &version_label()), ("latest", &label_of(&latest))],
-                ),
-                MB_OK | MB_ICONINFORMATION,
-            );
-        }
-        Check::Failed(e) => {
-            UPDATE_BUSY.store(false, std::sync::atomic::Ordering::Relaxed);
-            message(
-                main,
-                &trf(
-                    "Could not check for updates:\n{error}\n\nNew versions are also on GitHub:\n{url}",
-                    &[("error", &e.to_string()), ("url", &format!("https://github.com/{}/releases", batteryhub::update::REPO))],
-                ),
-                MB_OK | MB_ICONWARNING,
-            );
-        }
-        // Automatic check with "Install updates silently": download and install, show nothing.
-        Check::Available(r) if silent && silent_install() => {
-            UPDATE_QUIET.store(true, std::sync::atomic::Ordering::Relaxed);
-            batteryhub::window_results::spawn(main, WM_UPDATE_DOWNLOADED, move || batteryhub::update::download(&r));
-        }
-        Check::Available(r) => {
-            let text = trf(
-                "A new update is available:\n\n        {current}  ->  {new}\n\nDo you want to update now?\n\nThe setup is downloaded from GitHub, checked against the release's SHA-256 checksum and started; it keeps your settings and autostart.",
-                &[("current", &version_label()), ("new", &label_of(&r.version))],
-            );
-            if message(main, &text, MB_YESNO | MB_ICONQUESTION) == IDYES {
-                batteryhub::window_results::spawn(main, WM_UPDATE_DOWNLOADED, move || batteryhub::update::download(&r));
-            } else {
-                UPDATE_BUSY.store(false, std::sync::atomic::Ordering::Relaxed);
-            }
-        }
-    }
-}
-
-fn on_update_downloaded(main: HWND, result: Result<batteryhub::update::Verified, String>) {
-    UPDATE_BUSY.store(false, std::sync::atomic::Ordering::Relaxed);
-    if UPDATE_QUIET.swap(false, std::sync::atomic::Ordering::Relaxed) {
-        // No console window and no "Update finished" box afterwards. A failed download or start
-        // is not shown either; the next start tries again.
-        if let Ok(setup) = result {
-            let _ = setup.start(&["/update", "/S", "/nonotify"], true);
-        }
-        return;
-    }
-    match result {
-        // The setup closes this program (and starts the new version) itself.
-        Ok(setup) => {
-            let path = setup.path().to_path_buf();
-            if let Err(e) = setup.start(&["/update"], false) {
-                message(
-                    main,
-                    &trf("Could not start the setup:\n{error}\n\n{path}", &[("error", &e.to_string()), ("path", &path.display().to_string())]),
-                    MB_OK | MB_ICONWARNING,
-                );
-            }
-        }
-        Err(e) => {
-            message(
-                main,
-                &trf("The update could not be downloaded:\n{error}", &[("error", &e.to_string())]),
-                MB_OK | MB_ICONWARNING,
-            );
-        }
-    }
-}
-
-/// "Install another version...": the setup kept next to the program opens on its version list
-/// (any release, also an older one; verified like an update).
 /// Opens an approved public page in the default browser.
 fn open_url(url: &str) {
     if !url.starts_with("https://github.com/") && url != DISCORD_URL && url != SUPPORT_URL && url != SPEED_TEST_URL {
@@ -8928,71 +8778,6 @@ fn open_url(url: &str) {
     }
     unsafe {
         let _ = windows::Win32::UI::Shell::ShellExecuteW(None, w!("open"), &windows::core::HSTRING::from(url), None, None, SW_SHOWNORMAL);
-    }
-}
-
-/// The Help menu's list of releases in the settings: "version page" per line, newest first.
-const RELEASES_VALUE: &str = "RecentReleases";
-
-/// `--releases`: asks GitHub for the latest releases and stores them.
-fn fetch_releases() {
-    match batteryhub::update::list_releases() {
-        Ok(found) => {
-            let lines: Vec<String> =
-                found.into_iter().filter(|r| !r.prerelease).take(HELP_RELEASES).map(|r| format!("{} {}", r.version, r.page_url)).collect();
-            dbg_log(&format!("recent releases: {} loaded", lines.len()));
-            batteryhub::util::reg_set_string(SETTINGS_KEY, RELEASES_VALUE, &lines.join("\n"));
-        }
-        Err(e) => dbg_log(&format!("recent releases: {e}")),
-    }
-}
-
-/// The stored lines as (version, page); only pages of this repository's releases are taken.
-fn parse_releases(text: &str) -> Vec<(String, String)> {
-    let pages = format!("https://github.com/{}/releases/", batteryhub::update::REPO);
-    text.lines()
-        .filter_map(|line| line.split_once(' '))
-        .filter(|(_, page)| page.starts_with(&pages))
-        .map(|(version, page)| (version.to_string(), page.to_string()))
-        .collect()
-}
-
-/// The latest releases (version, page), newest first, for the Help menu: the stored list. It is
-/// refreshed at start and at most once an hour (when the menu opens) by a short-lived process, so
-/// the network libraries (about 1 MB of memory) are not loaded into this one for it.
-fn recent_releases() -> Vec<(String, String)> {
-    static ASKED: std::sync::Mutex<Option<Instant>> = std::sync::Mutex::new(None);
-    let list = parse_releases(&batteryhub::util::reg_get_string(SETTINGS_KEY, RELEASES_VALUE).unwrap_or_default());
-    let again = std::time::Duration::from_secs(if list.is_empty() { 60 } else { 3600 });
-    let mut asked = ASKED.lock().unwrap_or_else(|e| e.into_inner());
-    if asked.is_none_or(|at| at.elapsed() > again) {
-        *asked = Some(Instant::now());
-        if let Ok(exe) = std::env::current_exe() {
-            let _ = std::process::Command::new(exe).arg("--releases").spawn();
-        }
-    }
-    list
-}
-
-fn open_version_list(main: HWND) {
-    let setup = std::env::current_exe().ok().and_then(|e| e.parent().map(|d| d.join("BatteryHub-Setup.exe")));
-    match setup {
-        Some(s) if s.exists() => {
-            let _ = std::process::Command::new(s).arg("/versions").spawn();
-        }
-        _ => {
-            message(
-                main,
-                &format!(
-                    "The setup is not next to this program (it is kept there by an installation).
-
-All versions are on GitHub:
-https://github.com/{}/releases",
-                    batteryhub::update::REPO
-                ),
-                MB_OK | MB_ICONINFORMATION,
-            );
-        }
     }
 }
 
@@ -9258,16 +9043,6 @@ fn game_in_front() -> bool {
 /// `window` reaches every edge of `screen`.
 fn covers(window: RECT, screen: RECT) -> bool {
     window.left <= screen.left && window.top <= screen.top && window.right >= screen.right && window.bottom >= screen.bottom
-}
-
-/// Check for updates when BatteryHub starts (default off).
-fn auto_update() -> bool {
-    batteryhub::util::reg_get_dword(SETTINGS_KEY, "AutoCheckUpdates").unwrap_or(0) != 0
-}
-
-/// With the automatic check: install a new version in the background without asking (default off).
-fn silent_install() -> bool {
-    batteryhub::util::reg_get_dword(SETTINGS_KEY, "SilentUpdates").unwrap_or(0) != 0
 }
 
 /// How long the notification area must stay narrower before the strip moves back to the right.
@@ -9702,28 +9477,7 @@ fn free_notice() {
     }
 }
 
-/// Once after a new installation, after the notice that BatteryHub is free: whether new versions
-/// install themselves. Yes turns on the automatic check and the silent install (the same two
-/// options as in the widget menu).
-fn silent_update_question() {
-    let text = tr(SILENT_UPDATE_QUESTION);
-    let yes = unsafe {
-        MessageBoxW(
-            None,
-            &windows::core::HSTRING::from(text),
-            &windows::core::HSTRING::from(tr("Install updates silently")),
-            MB_YESNO | MB_ICONQUESTION | MB_SETFOREGROUND | MB_TOPMOST,
-        )
-    } == IDYES;
-    if yes {
-        save_dword("AutoCheckUpdates", 1);
-        save_dword("SilentUpdates", 1);
-    }
-}
-
-const SILENT_UPDATE_QUESTION: &str = n_("Should BatteryHub install new versions by itself?\n\nWhen it starts and finds a new version, it downloads it from GitHub, checks its SHA-256 checksum and installs it in the background, without asking. Your settings and autostart are kept.\n\nYou can change this any time in the widget menu (Settings).");
-
-const FREE_NOTICE: &str = n_("BatteryHub is free and will always stay free.\n\nNobody should ever pay for it. If you paid someone for BatteryHub, you were scammed: ask them for a refund.\n\nThe only official place to get it is the GitHub page: github.com/ferloom/Wireless-Device-Battery-Monitor\n\nMade with love by ferloom.");
+const FREE_NOTICE: &str = n_("BatteryHub is free and will always stay free.\n\nNobody should ever pay for it. If you paid someone for BatteryHub, you were scammed: ask them for a refund.\n\nThe only official place to get it is the GitHub page: github.com/Kernel391/Wireless-Device-Battery-Monitor\n\nMade with love by ferloom.");
 
 /// The label and seconds until it changes. The units match the dashboard's relative times.
 fn card_measurement_age(at: u64, now: u64) -> (String, u32) {
@@ -9982,8 +9736,6 @@ fn menu_continuation(id: usize, devices: &[DeviceStatus]) -> MenuContinuation {
         };
     }
     match id {
-        ID_AUTO_UPDATE if auto_update() => Update,
-        ID_SILENT_UPDATE if silent_install() => Update,
         ID_BACKGROUND | ID_COMPACT | ID_SHOW_EMPTY | ID_LOCK_ORDER | ID_CHARGE_ANIM
         | ID_RING | ID_CONNECTION_ICONS | ID_LEVEL_COLORS | ID_GREY_CARD | ID_SHOW_BAR | ID_SHOW_PERCENT
         | ID_CAPTIONS | ID_TEXT_BOLD | ID_HIDE_SIGN | ID_AUTOSTART | ID_ON_CHANGE | ID_PAUSE_IN_GAMES | ID_TRY_UNKNOWN | ID_MOUSE_DPI
@@ -10566,31 +10318,13 @@ unsafe fn show_menu_once(
                 };
                 let _ = AppendMenuW(settings_menu, MF_STRING | check(autostart), ID_AUTOSTART, &windows::core::HSTRING::from(autostart_label));
                 icons.set(settings_menu, ID_AUTOSTART as u32, false, ui::glyph::POWER);
-                let _ = AppendMenuW(settings_menu, MF_STRING | check(auto_update()), ID_AUTO_UPDATE, &windows::core::HSTRING::from(tr("Automatically check for updates")));
-                icons.set(settings_menu, ID_AUTO_UPDATE as u32, false, ui::glyph::SYNC);
-                let _ = AppendMenuW(
-                    settings_menu,
-                    MF_STRING
-                        | check(silent_install())
-                        | if auto_update() { MF_ENABLED } else { MF_GRAYED },
-                    ID_SILENT_UPDATE,
-                    &windows::core::HSTRING::from(tr("Install updates silently")),
-                );
-                icons.set(settings_menu, ID_SILENT_UPDATE as u32, false, ui::glyph::SILENT);
                 let n = GetMenuItemCount(Some(menu));
                 let _ = AppendMenuW(menu, MF_STRING | MF_POPUP, settings_menu.0 as usize, &windows::core::HSTRING::from(tr("Settings")));
                 icons.set(menu, n as u32, true, ui::glyph::SETTINGS);
             }
-            // Help: updates, other versions, device requests, the project's pages and the latest
-            // releases (their pages; loaded in the background).
+            // Help: device requests, feedback and the project's pages.
             if let Ok(sub) = CreatePopupMenu() {
                 ui::MenuIcons::check_or_icon(sub);
-                let busy = UPDATE_BUSY.load(std::sync::atomic::Ordering::Relaxed);
-                let label = if busy { tr("Checking for updates...") } else { tr("Check for updates...") };
-                let _ = AppendMenuW(sub, MF_STRING | if busy { MF_GRAYED } else { MF_ENABLED }, ID_CHECK_UPDATES, &windows::core::HSTRING::from(label));
-                icons.set(sub, ID_CHECK_UPDATES as u32, false, ui::glyph::DOWNLOAD);
-                let _ = AppendMenuW(sub, MF_STRING, ID_VERSIONS, &windows::core::HSTRING::from(tr("Install another version...")));
-                icons.set(sub, ID_VERSIONS as u32, false, ui::glyph::HISTORY);
                 let _ = AppendMenuW(sub, MF_STRING, ID_REQUEST, &windows::core::HSTRING::from(tr("Request support for a device...")));
                 icons.set(sub, ID_REQUEST as u32, false, ui::glyph::MAIL);
                 let _ = AppendMenuW(sub, MF_STRING, ID_FEEDBACK, &windows::core::HSTRING::from(tr("Send feedback...")));
@@ -10602,16 +10336,6 @@ unsafe fn show_menu_once(
                 icons.set(sub, ID_HELP_DISCORD as u32, false, ui::glyph::CHAT);
                 let _ = AppendMenuW(sub, MF_STRING, ID_HELP_FREE, &windows::core::HSTRING::from(format!("{}  ♥", tr("BatteryHub is free and will stay free"))));
                 icons.set(sub, ID_HELP_FREE as u32, false, ui::glyph::HEART);
-                let _ = AppendMenuW(sub, MF_SEPARATOR, 0, windows::core::PCWSTR::null());
-                let _ = AppendMenuW(sub, MF_STRING | MF_GRAYED, 0, &windows::core::HSTRING::from(tr("Recent updates")));
-                let releases = recent_releases();
-                if releases.is_empty() {
-                    let _ = AppendMenuW(sub, MF_STRING | MF_GRAYED, 0, &windows::core::HSTRING::from(tr("Loading...")));
-                }
-                for (i, (version, _)) in releases.iter().enumerate().take(HELP_RELEASES) {
-                    let label = if *version == batteryhub::install::VERSION { format!("v{version}  ✓") } else { format!("v{version}") };
-                    let _ = AppendMenuW(sub, MF_STRING, ID_HELP_RELEASE_FIRST + i, &windows::core::HSTRING::from(label));
-                }
                 let n = GetMenuItemCount(Some(menu));
                 let _ = AppendMenuW(menu, MF_STRING | MF_POPUP, sub.0 as usize, &windows::core::HSTRING::from(tr("Help")));
                 icons.set(menu, n as u32, true, ui::glyph::INFO);
@@ -10643,8 +10367,6 @@ unsafe fn show_menu_once(
                 ID_REFRESH_LEVELS => {
                     with_app(|a| a.manual_refresh(false));
                 }
-                ID_CHECK_UPDATES => check_for_updates(main, false),
-                ID_VERSIONS => open_version_list(main),
                 ID_ICONS_MODE => {
                     let on = with_app(|a| {
                         a.icons_mode = !a.icons_mode;
@@ -10783,14 +10505,9 @@ unsafe fn show_menu_once(
                         a.sync_app_icon();
                     });
                 }
-                ID_HELP_GITHUB => open_url(&format!("https://github.com/{}", batteryhub::update::REPO)),
+                ID_HELP_GITHUB => open_url(&format!("https://github.com/{}", batteryhub::REPO)),
                 ID_HELP_DISCORD => open_url(DISCORD_URL),
                 ID_HELP_FREE => open_url(SUPPORT_URL),
-                id if (ID_HELP_RELEASE_FIRST..ID_HELP_RELEASE_FIRST + HELP_RELEASES).contains(&id) => {
-                    if let Some((_, url)) = recent_releases().get(id - ID_HELP_RELEASE_FIRST) {
-                        open_url(url);
-                    }
-                }
                 ID_COMPACT => {
                     with_app(|a| {
                         a.set_look(target, None, |l| l.compact = !l.compact);
@@ -10880,32 +10597,6 @@ unsafe fn show_menu_once(
                         a.choice = v;
                         a.sync_mirrors();
                     });
-                }
-                ID_AUTO_UPDATE => {
-                    let on = !auto_update();
-                    save_dword("AutoCheckUpdates", on as u32);
-                    if on {
-                        message(
-                            main,
-                            &tr(
-                                "Automatic update check is on.\n\nBatteryHub looks for a new version only when it starts (at sign-in or when you start it), not while it runs. When there is one, it asks you whether to update (or, with \"Install updates silently\", installs it in the background).",
-                            ),
-                            MB_OK | MB_ICONINFORMATION,
-                        );
-                    }
-                }
-                ID_SILENT_UPDATE => {
-                    let on = !silent_install();
-                    save_dword("SilentUpdates", on as u32);
-                    if on {
-                        message(
-                            main,
-                            &tr(
-                                "Silent updates are on.\n\nWhen BatteryHub starts and finds a new version, it downloads it from GitHub, checks its SHA-256 checksum and installs it in the background, without asking and without showing anything. Your settings and autostart are kept.",
-                            ),
-                            MB_OK | MB_ICONINFORMATION,
-                        );
-                    }
                 }
                 ID_REQUEST => batteryhub::report_window::show(),
                 ID_FEEDBACK => batteryhub::report_window::show_feedback(),
@@ -11160,7 +10851,7 @@ unsafe fn show_menu_once(
             });
             let (cmd, reopen) = menu_session::track(menu, owner, origin, bookmark, update);
             let bookmark = reopen.or_else(|| {
-                (!matches!(cmd, ID_AUTO_UPDATE | ID_SILENT_UPDATE) && menu_continuation(cmd, &devices) != MenuContinuation::Close)
+                (menu_continuation(cmd, &devices) != MenuContinuation::Close)
                     .then(|| menu_session::Bookmark::for_submenu(menu, cmd)).flatten()
             });
             drop(modern);
@@ -12728,10 +12419,6 @@ extern "system" fn main_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LR
                             batteryhub::window_results::spawn(hwnd, WM_SHOW_UPDATED, move || text);
                         }
                     }
-                    TIMER_AUTO_UPDATE => {
-                        let _ = KillTimer(Some(hwnd), TIMER_AUTO_UPDATE);
-                        auto_check(hwnd);
-                    }
                     TIMER_BTWATCH => {
                         // Bluetooth connect / disconnect does not add or remove device nodes, so
                         // Windows sends no device-change message for it: compare a signature.
@@ -12857,27 +12544,6 @@ extern "system" fn main_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LR
                     Some(_) => {
                         message(hwnd, &tr("The processor temperature could not be set up. Check that winget works and try again."), MB_OK | MB_ICONWARNING);
                     }
-                }
-                LRESULT(0)
-            }
-            WM_AUTO_CHECKED => {
-                let Some(code) = batteryhub::window_results::take::<Option<i32>>(hwnd, msg, wp) else { return LRESULT(0) };
-                match code {
-                    Some(0) => {}
-                    Some(2) => check_for_updates(hwnd, true),
-                    _ => retry_auto_update(hwnd),
-                }
-                LRESULT(0)
-            }
-            WM_UPDATE_CHECKED => {
-                if let Some(check) = batteryhub::window_results::take(hwnd, msg, wp) {
-                    on_update_checked(hwnd, check);
-                }
-                LRESULT(0)
-            }
-            WM_UPDATE_DOWNLOADED => {
-                if let Some(result) = batteryhub::window_results::take(hwnd, msg, wp) {
-                    on_update_downloaded(hwnd, result);
                 }
                 LRESULT(0)
             }
@@ -13091,15 +12757,6 @@ fn main() {
             batteryhub::report_window::run_standalone();
             return;
         }
-        // `--releases`: the Help menu's list, fetched in a process that ends right after.
-        if std::env::args().any(|a| a == "--releases") {
-            fetch_releases();
-            return;
-        }
-        // `--update-check`: the automatic check, in a process that ends right after.
-        if std::env::args().any(|a| a == "--update-check") {
-            std::process::exit(update_check_code(&batteryhub::update::check()));
-        }
         // `--listen VID:PID`: diagnostic recording of a device's HID reports (see listen.rs).
         let args: Vec<String> = std::env::args().collect();
         // `--dashboard <tab> <device>` / `--rename <device>`: windows opened from the device menu,
@@ -13210,19 +12867,12 @@ fn main() {
         );
         SetTimer(Some(main), TIMER_BTWATCH, 3000, None);
         SetTimer(Some(main), TIMER_QUICK, QUICK_MS, None);
-        if auto_update() {
-            SetTimer(Some(main), TIMER_AUTO_UPDATE, AUTO_UPDATE_DELAY_MS, None);
-        }
-        // The Help menu's latest releases, asked for now, so they are there the first time the
-        // menu opens (not "Loading...").
-        let _ = recent_releases();
         // Started by the setup after a new installation: say once that BatteryHub is free (people
         // were found selling it). Its own thread, so the strip keeps working while it is open.
         if batteryhub::util::reg_get_string(SETTINGS_KEY, "FreeNotice").is_some() {
             batteryhub::util::reg_delete_value(SETTINGS_KEY, "FreeNotice");
             std::thread::spawn(|| {
                 free_notice();
-                silent_update_question();
             });
         }
         // Autostart is on but cannot work (marked to run as administrator): say so once, as the
@@ -13508,14 +13158,6 @@ mod tests {
         assert_eq!(smooth3(&[0u64, 100, 0]), [25, 50, 25]);
         assert_eq!(smooth3(&[0i32, -8, 0]), [-2, -4, -2]);
         assert!(smooth3::<u64>(&[]).is_empty());
-    }
-
-    #[test]
-    fn stored_releases() {
-        let page = format!("https://github.com/{}/releases/tag/v2.2", batteryhub::update::REPO);
-        let text = format!("2.2 {page}\n2.1 https://example.com/x\nnonsense\n");
-        assert_eq!(parse_releases(&text), [("2.2".to_string(), page)]);
-        assert!(parse_releases("").is_empty());
     }
 
     #[test]

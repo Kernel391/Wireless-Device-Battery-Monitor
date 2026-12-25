@@ -1,7 +1,11 @@
-//! BatteryHub (Rust): a recode of github.com/krisgfx9/Wireless-Device-Battery-Monitor (C++, GPL-3.0), rewritten in Rust.
+//! BatteryHub (Rust): a recode of krisgfx9's C++ BatteryHub (GPL-3.0), rewritten in Rust.
 //! Shared core used by both editions: device model, Win32 HID layer and the drivers.
 #![cfg(windows)]
 
+/// The GitHub repository this program comes from (owner/name).
+pub const REPO: &str = "Kernel391/Wireless-Device-Battery-Monitor";
+
+pub mod hash;
 pub mod alerts;
 pub mod applog;
 pub mod alerts_dialog;
@@ -32,7 +36,6 @@ pub mod sysmon;
 pub mod tray_probe;
 pub mod ui;
 pub mod window_results;
-pub mod update;
 pub mod util;
 
 pub use device::{DeviceKind, DeviceStatus, poll_all_devices};

@@ -1,15 +1,25 @@
-# BatteryHub v2.9.1 (Rust)
+# BatteryHub v2.10 (Rust)
 
-An ultra-lightweight Rust implementation of BatteryHub for Windows, a recode of [krisgfx9/Wireless-Device-Battery-Monitor](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor). All credit for the original idea, look and device protocols goes to the original project.
+An ultra-lightweight Rust implementation of BatteryHub for Windows, a recode of the C++ BatteryHub by krisgfx9. All credit for the original idea, look and device protocols goes to the original project.
 
 ## Download
 
 | File | |
 |---|---|
-| `BatteryHub-Taskbar-Setup-v2.9.1.exe` | Setup: Install / Update / Uninstall |
+| `BatteryHub-Taskbar-Setup-v2.10.exe` | Setup: Install / Update / Uninstall |
 | `SHA256SUMS.txt` | Checksum |
 
-Already installed? Use *Check for updates...* in the right-click menu (v1.1 and later), or run the new setup and click **Update**. Your settings and autostart choice are kept.
+Already installed? Run the new setup and click **Update**. Your settings and autostart choice are kept.
+
+## New in v2.10
+
+### Removed
+
+- **Updates from inside the program:** *Check for updates...*, the automatic check, silent installs, *Install another version...* and the list of releases in the *Help* menu, and the version list in the setup. BatteryHub no longer connects to GitHub. New versions are installed by running their setup.
+
+### Changed
+
+- **Links lead to this repository** (*Go to the GitHub page*, *Send feedback...*, the entry in Settings > Apps).
 
 ## New in v2.9.1
 
@@ -457,7 +467,7 @@ Already installed? Use *Check for updates...* in the right-click menu (v1.1 and 
 
 ## New in v1.3.2
 
-- **Attack Shark mice** (e.g. X1) on the Xenta 2.4 GHz receiver (1D57:FA60): battery level and *Charging*, shown as asleep while the mouse is off. Protocol from [Attack Shark Battery KDE](https://gitlab.com/gabriel17166/Attack-Shark-Battery-KDE) by Gabriel Marques Ferrarezi (MIT). Not yet confirmed on hardware under Windows; please report in [#2](https://github.com/ferloom/Wireless-Device-Battery-Monitor/issues/2) whether it works for you.
+- **Attack Shark mice** (e.g. X1) on the Xenta 2.4 GHz receiver (1D57:FA60): battery level and *Charging*, shown as asleep while the mouse is off. Protocol from [Attack Shark Battery KDE](https://gitlab.com/gabriel17166/Attack-Shark-Battery-KDE) by Gabriel Marques Ferrarezi (MIT). Not yet confirmed on hardware under Windows; please report in [#2](https://github.com/Kernel391/Wireless-Device-Battery-Monitor/issues/2) whether it works for you.
 
 ## Fixed in v1.3.1
 

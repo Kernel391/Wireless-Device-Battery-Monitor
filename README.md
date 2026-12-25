@@ -9,8 +9,8 @@ in <b>under 1 MB of RAM</b> and under half a second of CPU time a minute.
 </p>
 
 <p align="center">
-<a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/ferloom/Wireless-Device-Battery-Monitor?label=download&logo=windows" alt="Latest release"></a>
-<a href="../../releases"><img src="https://img.shields.io/github/downloads/ferloom/Wireless-Device-Battery-Monitor/total?label=downloads&logo=github" alt="Total downloads"></a>
+<a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/Kernel391/Wireless-Device-Battery-Monitor?label=download&logo=windows" alt="Latest release"></a>
+<a href="../../releases"><img src="https://img.shields.io/github/downloads/Kernel391/Wireless-Device-Battery-Monitor/total?label=downloads&logo=github" alt="Total downloads"></a>
 <a href="../../actions/workflows/ci.yml"><img src="../../actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 <img src="https://img.shields.io/badge/written%20in-Rust-dea584?logo=rust" alt="Written in Rust">
 <img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="GPL-3.0">
@@ -36,12 +36,8 @@ in <b>under 1 MB of RAM</b> and under half a second of CPU time a minute.
 > The only official place to get it is this GitHub page: **[download the latest release](../../releases/latest)**. A [tip](https://ferloom.lol/donate) is always voluntary, never required.
 
 > [!IMPORTANT]
-> **This is a recode of krisgfx9/Wireless-Device-Battery-Monitor** (the C++ BatteryHub by krisgfx9), not a fork and not the original.
+> **This is a recode of krisgfx9's C++ BatteryHub**, not a fork and not the original.
 > It rewrites the original in Rust. The idea, the look of the taskbar strip and the device protocols all come from the original project, and the credit for them goes to its authors.
->
-> **The original is back on GitHub:** [krisgfx9/Wireless-Device-Battery-Monitor](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor). The krisgfx9 account, suspended on 22 November 2026, has been restored. The original author also has the [original C++ BatteryHub's Discord](https://discord.gg/NcjNt4yE3q).
->
-> This recode is still **not the original**, but it **is supported and will stay supported**: it keeps being developed and updated, with new devices added from [device requests](../../issues).
 
 <p align="center"><b>Made with ❤️ by <a href="https://github.com/ferloom">ferloom</a></b> (with the help of Claude AI)</p>
 
@@ -49,18 +45,18 @@ in <b>under 1 MB of RAM</b> and under half a second of CPU time a minute.
 
 ## Contents
 
-[Download](#download) · [Support the project](#support-the-project) · [Problem with a new version?](#problem-with-a-new-version-downgrade-and-report-it) · [Features](#features) · [Using it](#using-it) · [Your own language](#translations-create-your-own-language) · [Setup](#setup-install--update--uninstall) · [Resource usage vs. the original](#resource-usage-vs-the-original) · [Taskbar compatibility](#taskbar-compatibility) · [Supported devices](#supported-devices) · [Unsupported devices](#unsupported-devices) · [Testing](#testing) · [Building](#building-from-source) · [Code signing policy](#code-signing-policy) · [Privacy](#privacy) · [Contributors](#contributors) · [License](#license)
+[Download](#download) · [Support the project](#support-the-project) · [Problem with a new version?](#problem-with-a-new-version-downgrade-and-report-it) · [Features](#features) · [Using it](#using-it) · [Your own language](#translations-create-your-own-language) · [Setup](#setup-install--update--uninstall) · [Resource usage vs. the original](#resource-usage-vs-the-original) · [Taskbar compatibility](#taskbar-compatibility) · [Supported devices](#supported-devices) · [Unsupported devices](#unsupported-devices) · [Testing](#testing) · [Building](#building-from-source) · [Privacy](#privacy) · [Contributors](#contributors) · [License](#license)
 
 ## Download
 
-Get **`BatteryHub-Taskbar-Setup-v2.9.exe`** (or the ARM64 one, see below) from the [**latest release**](../../releases/latest), run it and click **Install**.
+Get **`BatteryHub-Taskbar-Setup-v2.10.exe`** (or the ARM64 one, see below) from the [**latest release**](../../releases/latest), run it and click **Install**.
 
 - No administrator rights needed (per-user install).
-- **Which file?** Normal PCs (Intel / AMD, x64): `BatteryHub-Taskbar-Setup-v2.9.exe`. Windows on ARM (Snapdragon and the like; *Settings → System → About → System type* says "ARM-based"): `BatteryHub-Taskbar-Setup-v2.9-arm64.exe`. Updates and *Install another version...* fetch the file of the same kind. The ARM64 build is made from the same source but has **not been tested on ARM hardware yet**; the CPU temperature (PawnIO, x86 registers) is not available on ARM, the other sensors and devices are.
-- Already installed? Use *Check for updates...* in the right-click menu, or run the new setup and click **Update**.
+- **Which file?** Normal PCs (Intel / AMD, x64): `BatteryHub-Taskbar-Setup-v2.10.exe`. Windows on ARM (Snapdragon and the like; *Settings → System → About → System type* says "ARM-based"): `BatteryHub-Taskbar-Setup-v2.10-arm64.exe`. The ARM64 build is made from the same source but has **not been tested on ARM hardware yet**; the CPU temperature (PawnIO, x86 registers) is not available on ARM, the other sensors and devices are.
+- Already installed? Download the new setup, run it and click **Update**. BatteryHub does not check for or install updates by itself.
 - It does not interfere with the original C++ BatteryHub if you have that installed too.
 - Windows may show a SmartScreen warning because the file is not code-signed: *More info* → *Run anyway*.
-- **Smart App Control** (Windows 11) blocks unsigned programs it does not know yet and has no *Run anyway*. That is about the missing signature, not a virus found; BatteryHub cannot be installed there until the setup is signed or known to Microsoft. Signing is being prepared through the SignPath Foundation: see the [code signing policy](#code-signing-policy).
+- **Smart App Control** (Windows 11) blocks unsigned programs it does not know yet and has no *Run anyway*. That is about the missing signature, not a virus found; BatteryHub cannot be installed there until the setup is signed or known to Microsoft.
 
 ## Support the project
 
@@ -79,12 +75,9 @@ Not able to tip? Reporting a device, testing a new version or sharing BatteryHub
 
 If something breaks after an update, you can always go back to an older version:
 
-- **From v1.6 on:** right-click BatteryHub → *Install another version...* (or *Other versions...* in the setup window) lists every release from GitHub; pick one and click **Go back to ...**. It is downloaded and checked against its SHA-256 checksum like an update.
-- **By hand:** open [**Releases**](../../releases), download the setup of an earlier version (e.g. `BatteryHub-Taskbar-Setup-v1.5.exe`) and run it. It finds the newer version you have installed and offers to reinstall with its own (older) version.
+- Open [**Releases**](../../releases), download the setup of an earlier version (e.g. `BatteryHub-Taskbar-Setup-v1.5.exe`) and run it. It finds the newer version you have installed and offers to reinstall with its own (older) version.
 
 Your warning levels, device names, options and battery history are kept either way.
-
-*Check for updates* never offers an older version, so the downgrade stays in place until you update again. Versions before v1.1 do not have *Check for updates*; to come back later, run the newer setup.
 
 **Please also report the problem** in [**Issues**](../../issues/new) so it can be fixed in the next version. It helps to include:
 
@@ -122,8 +115,7 @@ Your warning levels, device names, options and battery history are kept either w
 - **Not enough room:** the widget first switches to the narrower ring style; only when that does not fit either does it hide, and with no room on any taskbar the levels become notification-area icons.
 - **Different widgets per monitor:** with *Mirror other widgets* off, each monitor's widget has its own place, order, style, background, connection icons, CPU / GPU / RAM and shown devices.
 - **Position and background:** move the widget further from the clock or up / down (presets, or in 10 px steps), and an optional plate behind it for transparent taskbars.
-- **Start with Windows** and **automatic update check** switched on or off right from the menu.
-- **Check for updates** from the menu, with a SHA-256-verified download.
+- **Start with Windows** switched on or off right from the menu.
 - **22 languages** (English, বাংলা, Polski, Deutsch, Français, Español, Português (Brasil), Italiano, Nederlands, Čeština, Magyar, Svenska, Русский, Українська, Türkçe, 日本語, 한국어, 简体中文, 繁體中文, Tiếng Việt, Bahasa Indonesia, ไทย), following the Windows display language or chosen in the menu, and **your own**: *Language → Create your own language...* writes a file with every text to translate (see [Your own language](#translations-create-your-own-language)).
 - **Hide a device from the taskbar** (per device, from its menu): BatteryHub keeps monitoring it for battery alerts and history and lists it in the menu.
 - **Your order:** drag a device along the widget to another place (the others slide aside), or use *Move left / Move right* in its menu; every device keeps its place, and a device seen for the first time starts on the far left.
@@ -183,12 +175,8 @@ Left click does nothing (on purpose: the strip stays out of the way). **Right cl
 | *Notifications* ▸ *Low-battery sound* ▸ | **Off** by default. Plays a sound once when a device drops to 20% and once at 10% (again only after it has risen above 25% / 15%); not while charging, not for CPU / GPU / RAM. Windows' own *low battery* sound, or an imported `.wav`; *Test sound* and *Reset to Windows default*. By [huantuoshen-prog](https://github.com/huantuoshen-prog), #1013 |
 | *Settings* ▸ *Language* ▸ | **Windows language (...)** (the default, with the language it resolves to in brackets: the Windows *display* language, or English when BatteryHub has no translation for it), or one of the languages listed. The region and format setting (date, number format) does not count: with an English Windows and Polish formats, BatteryHub is in English until you pick *Polski*. *Create your own language...* and *Open the languages folder*: see [Your own language](#translations-create-your-own-language) |
 | *Settings* ▸ *Automatically start with Windows* | Adds or removes BatteryHub's autostart entry (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run\BatteryHub Taskbar`) |
-| *Settings* ▸ *Automatically check for updates* | **Off** by default. When on, BatteryHub checks GitHub once, about 2 s after it starts (not while it runs; if the network is not up yet it tries again every 15 s, up to 8 times); if there is a new version you get the same question as with *Check for updates...* |
-| *Settings* ▸ *Install updates silently* | **Off** by default; needs the automatic check. When the check finds a new version, BatteryHub downloads it, verifies its SHA-256 checksum and installs it in the background: no question, no setup window, no "Update finished" message. Settings and autostart are kept. |
-| *Help* ▸ *Check for updates...* | "No new updates", or "A new update is available: v1.1 → v1.x - update now?". *Yes* downloads the setup, checks it against the release's SHA-256 checksum and starts it; it updates and restarts BatteryHub, keeping your settings and autostart |
-| *Help* ▸ *Install another version...* | Opens the setup's list of all releases on GitHub, to go back to an older one (or install a newer one) |
 | *Help* ▸ *Request support for a device...* | Lists every device BatteryHub can see (HID, USB and Bluetooth; vendor-specific and audio devices first). Pick yours, check the name and type, add notes, and *Send* copies exactly what the window shows (name, type, your name (optional, the request is public), notes, vendor / product id, HID and USB interface summary, Windows build) and opens the device-requests forum on [BatteryHub's Discord](https://discord.gg/ST5YWwcCxb), where you make a new post for the device (its name as the title) and paste it; nothing is sent from the app. *Copy full report* copies the same plus the list of all devices. Also available as `batteryhub-taskbar.exe --report` |
-| *Help* ▸ | Also *Go to the GitHub page*, *Join the Discord server*, *BatteryHub is free and will stay free* (opens the page for a voluntary tip), and the latest five releases: each opens its release notes on GitHub |
+| *Help* ▸ | Also *Go to the GitHub page*, *Join the Discord server*, *BatteryHub is free and will stay free* (opens the page for a voluntary tip) |
 | *Exit* | Closes BatteryHub |
 
 The hover card and the menu follow the taskbar theme (dark or light); the *Request support* window follows the Windows app theme.
@@ -251,7 +239,7 @@ The new program file is written next to the old one, read back and checked (SHA-
 
 BatteryHub also appears in **Settings → Apps → Installed apps** (name, version, publisher, size), where *Uninstall* opens the same window.
 
-Command line for scripts: `/install`, `/update`, `/uninstall`, `/S` (silent), `/autostart=yes|no`, `/desktop=yes|no`, `/nolaunch`, `/nonotify` (no "Update finished" message afterwards), `/purge` (uninstall: also remove settings and history), `/versions` (open the version list).
+Command line for scripts: `/install`, `/update`, `/uninstall`, `/S` (silent), `/autostart=yes|no`, `/desktop=yes|no`, `/nolaunch`, `/nonotify` (no "Update finished" message afterwards), `/purge` (uninstall: also remove settings and history).
 
 | Where the files go | |
 |---|---|
@@ -282,7 +270,6 @@ Since v2.0, on the same PC (a 12-thread processor):
 
 - v2.2 keeps *Memory* in Task Manager under 1 MB: a small thread looks every 10 ms and hands back to Windows whatever goes over 0.7 MB, from the first moment. The pages come back from Windows' standby list without touching the disk, which costs a little processor time. What the program has committed (4 MB) stays the same. For moments of a few milliseconds a read can still hold up to 2 MB.
 - With *Show CPU, GPU and RAM* on: the graphics load now comes from Windows' graphics kernel, as in Task Manager, instead of NVIDIA's `nvml.dll`, which took about 20 MB at start. Each graphics card is asked once, and only about the engines in use. Measured with those sensors on, two monitors: 1 of 95 once-a-second looks was over 1 MB, at 1.06 MB (before: 28 MB at start, then 2.4 MB median); at start the busiest second took about 1.5% of the processor instead of 5–7%, later about 1.2 s of CPU time a minute.
-- The release list of the *Help* menu and the automatic update check run in short-lived processes of their own, so the network libraries stay out of the widget.
 - The taskbar is checked far less after windows open and close: with a window opened and closed every 15 s, CPU time went from 1.06 s to 0.17 s a minute.
 - With *Show CPU, GPU and RAM* on a nearly full taskbar, the widget could redraw itself in a loop (the code v2.0 shipped had it): reproduced at 58 s of CPU a minute, 0.55 s after the fix.
 
@@ -453,7 +440,7 @@ If the slots are hidden, separated, or too narrow for the strip, BatteryHub uses
 | Audeze Maxwell, Maxwell 2 | Over their 2.4 GHz dongles `3329:4B19` / `4B18` and `4B29` / `4B28` (protocol from [HeadsetControl](https://github.com/Sapd/HeadsetControl), GPL-3.0, and [HaloBattery](https://github.com/HeyOkay/HaloBattery), MIT, measured there on a Maxwell; no charging state) |
 | Fractal Design Scape | Headset over its 2.4 GHz dongle `36BC:0001` (protocol from [scapectl](https://github.com/charlietran/scapectl), observed from Fractal's own Adjust Pro and used on the headset; no charging state) |
 | Incott 8K receiver | Mice on `093A:522C` (e.g. Incott, Lunacy Another One): only listened to, nothing is sent (report format from OpenMouse, checked over a full charge cycle, as used by [Joule](https://github.com/DillanCidral/Joule), MIT); a mouse that is not used sends nothing, so its last level stays shown |
-| LEOBOG GM5 SE | The `248A:5B4A` receiver broadcasts a level about every 3 s. BatteryHub listens for that report. The reported value rose from 89 to 97 after charging in the [owner's captures](https://github.com/ferloom/Wireless-Device-Battery-Monitor/issues/1042#issuecomment-7349731605). Charging state is unknown. |
+| LEOBOG GM5 SE | The `248A:5B4A` receiver broadcasts a level about every 3 s. BatteryHub listens for that report. The reported value rose from 89 to 97 after charging in the owner's captures (#1042). Charging state is unknown. |
 | ASUS ROG / TUF mice | Over their 2.4 GHz receivers or USB cables: Strix Impact II Wireless `0B05:1949`, Gladius III Aimpoint `1A72` / `1A70`, Gladius III Wireless `197F` / `197D`, Gladius III Eva 2, Chakram, Chakram X, Keris Wireless, Keris Wireless Aimpoint, Keris EVA Edition, Harpe Ace Aim Lab Edition, Spatha X, Pugio II, TUF Gaming M4 Wireless, TX Gaming Mouse (Mini), TUF Gaming Mini Miku Edition, the Harpe II Ace on the SpeedNova 8K receiver `1AD0`, and on their cables the Harpe II Ace, Harpe Ace Extreme / Mini and Keris II Ace / Origin (ids from the original C++ BatteryHub) (protocol and ids from [G-Helper](https://github.com/seerge/g-helper), GPL-3.0, also in [HaloBattery](https://github.com/HeyOkay/HaloBattery), MIT; older models in 25 % steps) |
 | ASUS ROG mice and keyboards on the ROG OMNI RECEIVER | `0B05:1ACE`: the mouse and the keyboard paired to it, each with its own level, e.g. ROG Harpe Ace Aim Lab Edition, Harpe Ace Mini / Extreme, Keris II Origin / Ace, Keris Wireless Aimpoint, Gladius III Aimpoint, Strix Impact III Wireless, Azoth, Azoth X, Azoth Extreme (SE, Edition 20), Strix Scope II 96 (RX) Wireless, Strix Morph 96 Wireless ([#1094](../../issues/1094)), Falchion RX Low Profile (protocol and paired-device ids from [G-Helper](https://github.com/seerge/g-helper), GPL-3.0; the Azoth X id `1C25` from its pair list; Harpe Ace Aim Lab Edition and Azoth X levels checked against ASUS's own software by [TIGamingTV](https://github.com/TIGamingTV), #428) |
 | Razer BlackShark V3 X | Over its HyperSpeed dongle `1532:057D` or USB cable `057C` (protocol from OpenRazer PR #2899, verified on a `057D` dongle by [TaskbarVitals](https://github.com/symNistaken/TaskbarVitals), GPL-3.0) |
@@ -794,14 +781,14 @@ This builds the program and then a setup with that program embedded (`installer/
 
 | Path | Contents |
 |---|---|
-| `src/` | Library: HID layer, device drivers, BLE watcher, settings, update check, UI and setup helpers |
+| `src/` | Library: HID layer, device drivers, BLE watcher, settings, UI and setup helpers |
 | `src/bin/taskbar.rs` | The taskbar program |
 | `src/bin/json.rs` | `batteryhub-json`: one-shot JSON output for scripts and other apps |
 | `installer/` | The setup (`src/setup.rs`) |
 | `res/` | Icon (`make_icon.py` draws it), manifest, resource script, README screenshots |
 | `bench/` | Resource measurement scripts and results |
 | `.github/workflows/ci.yml` | CI: tests and builds on every push |
-| `examples/list.rs` | Console diagnostics: `cargo run --example list -- --dump --ble`, `-- --update` |
+| `examples/list.rs` | Console diagnostics: `cargo run --example list -- --dump --ble` |
 
 ### Reading battery levels from scripts
 
@@ -814,24 +801,12 @@ cargo build --release --locked --bin batteryhub-json
 
 The program prints one JSON array and exits. Each device's `measuredAt` is the battery timestamp in Unix seconds, or `null` when BatteryHub has no timestamp for the reading. For cached data, this can be earlier than the CLI run. Use it alongside `connected` and `asleep` to decide whether to act on a reading.
 
-## Code signing policy
-
-**Releases are not signed yet.** BatteryHub is applying to the SignPath Foundation; from the first signed release on:
-
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
-
-- **Committer, reviewer and approver:** [@ferloom](https://github.com/ferloom). Pull requests from anyone else are reviewed before they are merged, and every release is approved for signing by hand.
-- Only files built from this repository by [GitHub Actions](.github/workflows/ci.yml) are signed: the program and its setup.
-- Report a problem with a signed file in the [issues](../../issues).
-
 ## Privacy
 
 BatteryHub has no telemetry, accounts or ads. Battery levels, history and settings stay on your PC.
 
-It sends nothing about you or your devices, only its own version number. These are all its connections:
+BatteryHub itself sends nothing over the internet and does not check for updates. The only exceptions:
 
-- **Release list for the *Help* menu**: read from GitHub when BatteryHub starts, and again when you open the menu, normally at most once an hour.
-- **Updates and *Other versions...***: the version list, checksums and setups come from GitHub (`api.github.com`, `github.com` and GitHub's download servers). The update check at startup is off until you turn it on. GitHub sees your IP address, as with any download: [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 - **CPU temperature** (off by default): switching it on installs the [PawnIO](https://pawnio.eu) driver with Microsoft's winget, unless you have it.
 - **Links in the menu** (GitHub, Discord, tip page, speed test) open in your browser. A device request is only copied; you post it yourself.
 
@@ -852,7 +827,7 @@ BatteryHub is not made by one person alone. Thank you to everyone who helped!
 - **[@Galako](https://github.com/Galako)**: sitting left of the weather button (#866) and *Colour by level* (#867).
 - **[@TrolekGaming](https://github.com/TrolekGaming)**: Dark Project ALU87A Onionite and Novus SE, GSky protocol (#860).
 - **[@stefan1575](https://github.com/stefan1575)**: VXE MAD R (#865).
-- **[@MonsterXia](https://github.com/MonsterXia)**: smooth edges on the hover card (#1164), the updater falling back when GitHub's API is rate limited (#1181).
+- **[@MonsterXia](https://github.com/MonsterXia)**: smooth edges on the hover card (#1164).
 - **[@tanoqirue](https://github.com/tanoqirue)**: DAREU A950GM over 2.4 GHz (#1158).
 - **[@Randsome-Arisa](https://github.com/Randsome-Arisa)**: Rapoo MT760 on its receiver (#1196).
 - **[@another-le](https://github.com/another-le)**: DELL MS420DS level scaling (#1189).

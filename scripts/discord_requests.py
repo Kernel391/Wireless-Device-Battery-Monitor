@@ -45,7 +45,7 @@ TOKEN_FILE = Path.home() / ".batteryhub-discord-token"
 STATE_FILE = Path.home() / ".batteryhub-discord-awaiting.json"  # {post id: since when it waits}
 WAIT = timedelta(hours=24)
 FORUM_NAME = "device-requests"
-DOWNLOAD = "https://github.com/ferloom/Wireless-Device-Battery-Monitor/releases/latest"
+DOWNLOAD = "https://github.com/Kernel391/Wireless-Device-Battery-Monitor/releases/latest"
 # View channel, read history, manage threads (tags), send messages in threads.
 PERMISSIONS = (1 << 10) | (1 << 16) | (1 << 34) | (1 << 38)
 FORUM_TYPE, PINNED = 15, 1 << 1
