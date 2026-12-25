@@ -8482,13 +8482,6 @@ impl App {
         });
         self.offline_hw.clear();
         self.vibrations.clear_deadlines();
-        // The log notes each device that appears or changes (connection, level, charging).
-        for s in &fresh {
-            let state = (s.connected, s.percent, s.charging);
-            if self.devices.get(&s.key).map(|t| (t.status.connected, t.status.percent, t.status.charging)) != Some(state) {
-                batteryhub::applog::line(&format!("device {} [{}]: connected {}, {}%, charging {}", s.name, s.key, s.connected, s.percent, s.charging));
-            }
-        }
         self.merge(fresh);
         let live: HashSet<String> = self.devices.keys().cloned().collect();
         self.ring_charge.retain(|k, _| live.contains(k));
@@ -12757,7 +12750,6 @@ fn main() {
         if already_running && !second_ok {
             return;
         }
-        batteryhub::applog::init();
         init_welcome();
         watch_memory();
         let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);

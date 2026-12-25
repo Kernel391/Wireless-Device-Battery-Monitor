@@ -7,7 +7,6 @@ pub const REPO: &str = "Kernel391/Wireless-Device-Battery-Monitor";
 
 pub mod hash;
 pub mod alerts;
-pub mod applog;
 pub mod alerts_dialog;
 pub mod audio;
 pub mod ble;

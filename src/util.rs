@@ -215,22 +215,6 @@ pub fn clean_name(s: &str) -> String {
     if t.chars().any(|c| c.is_alphanumeric()) { t.to_string() } else { String::new() }
 }
 
-/// Windows build with update revision, e.g. "26300.9974".
-pub fn windows_build() -> String {
-    use windows::Win32::System::Registry::{HKEY_LOCAL_MACHINE, RRF_RT_REG_DWORD, RRF_RT_REG_SZ, RegGetValueW};
-    use windows::core::w;
-    let key = w!("SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion");
-    let mut build = [0u16; 32];
-    let mut size = (build.len() * 2) as u32;
-    let mut ubr = 0u32;
-    let mut ubr_size = 4u32;
-    unsafe {
-        let _ = RegGetValueW(HKEY_LOCAL_MACHINE, key, w!("CurrentBuild"), RRF_RT_REG_SZ, None, Some(build.as_mut_ptr().cast()), Some(&mut size));
-        let _ = RegGetValueW(HKEY_LOCAL_MACHINE, key, w!("UBR"), RRF_RT_REG_DWORD, None, Some((&mut ubr as *mut u32).cast()), Some(&mut ubr_size));
-    }
-    format!("{}.{}", from_wide(&build), ubr)
-}
-
 #[cfg(test)]
 mod device_name_tests {
     use super::clean_name;
