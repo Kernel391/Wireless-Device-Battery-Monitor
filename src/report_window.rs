@@ -1,7 +1,7 @@
 //! The "Request support for a device" window (see report.rs for what goes into the request).
 //!
 //! Runs on the UI thread of the program; the device scan runs on a worker thread. *Send* copies the
-//! request and opens the device-requests forum on Discord, where the user posts it.
+//! request and opens a filled-in GitHub issue, which the user submits.
 use std::cell::RefCell;
 use std::ffi::c_void;
 
@@ -280,7 +280,7 @@ fn create_controls() {
         return;
     }
     // The intro and the status line leave room for four lines: translations run longer than English.
-    let intro = tr("Is one of your devices not shown? Pick it below. Send copies what is shown here and opens the device-requests forum on BatteryHub's Discord: make a new post for the device and paste it there.");
+    let intro = tr("Is one of your devices not shown? Pick it below. Send opens a new issue on GitHub with what is shown here: check it and press Submit. The issue is public.");
     add(w!("STATIC"), &intro, 0, -1, L, 12, W, 64, none);
     add(w!("STATIC"), &tr("Device"), 0, -1, L, 82, W, 18, none);
     let dev = add(w!("COMBOBOX"), "", CBS_DROPDOWNLIST | WS_VSCROLL.0 | tab, IDC_DEVICE, L, 100, W, 320, none);
@@ -302,7 +302,7 @@ fn create_controls() {
     add(w!("STATIC"), &tr("Anything else we should know? (optional)"), 0, -1, L, 282, W, 18, none);
     let notes = add(w!("EDIT"), "", ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN | WS_VSCROLL.0 | tab, IDC_NOTES, L, 300, W, 54, edge);
     send(notes, EM_LIMITTEXT, NOTES_MAX, 0);
-    add(w!("STATIC"), &tr("This is exactly what will be copied for Discord:"), 0, -1, L, 362, W, 18, none);
+    add(w!("STATIC"), &tr("This is exactly what will be sent:"), 0, -1, L, 362, W, 18, none);
     add(w!("EDIT"), "", ES_MULTILINE | ES_READONLY | WS_VSCROLL.0 | tab, IDC_PREVIEW, L, 380, W, 100, edge);
     add(w!("STATIC"), &tr("Scanning your devices..."), 0, IDC_STATUS, L, 484, W, 64, none);
     add(w!("BUTTON"), &tr("Copy full report"), tab, IDC_COPY, L, 550, 230, 28, none);
@@ -570,17 +570,18 @@ extern "system" fn proc_(h: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
                         if IsWindowEnabled(item(IDC_SEND)).as_bool() && feedback() {
                             send_feedback();
                         } else if IsWindowEnabled(item(IDC_SEND)).as_bool() {
-                            // Requests go to the device-requests forum on Discord: the request is
-                            // copied, the forum opened, and the user makes a post for the device.
+                            // Requests are GitHub issues: the form opens filled in. The request is
+                            // copied too, for when the browser does not open.
                             let (title, body) = issue();
-                            let copied = copy_to_clipboard(h, &report::discord_message(&title, &body));
-                            let r = ShellExecuteW(None, w!("open"), &HSTRING::from(report::REQUESTS_CHANNEL), None, None, SW_SHOWNORMAL);
+                            let copied = copy_to_clipboard(h, &format!("{title}\n\n{body}"));
+                            let url = report::feedback_issue_url(&title, &body);
+                            let r = ShellExecuteW(None, w!("open"), &HSTRING::from(url), None, None, SW_SHOWNORMAL);
                             let opened = r.0 as isize > 32;
                             set_text(
                                 IDC_STATUS,
-                                &match (copied, opened) {
-                                    (true, true) => tr("Copied! Discord opens the device-requests forum: click New Post, use the device's name as the title, paste the request (Ctrl+V) and post it. Thank you!"),
-                                    (true, false) => tr("Copied! Open discord.gg/ST5YWwcCxb (the device-requests forum), click New Post, use the device's name as the title and paste the request (Ctrl+V). Thank you!"),
+                                &match (opened, copied) {
+                                    (true, _) => tr("GitHub opens a new issue with the request: check it and press Submit. Thank you!"),
+                                    (false, true) => tr("Copied! The browser could not be opened. Open an issue on the project's GitHub page and paste the request (Ctrl+V). Thank you!"),
                                     _ => tr("Couldn't copy the request. Please try again."),
                                 },
                             );
@@ -597,7 +598,7 @@ extern "system" fn proc_(h: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
                         set_text(
                             IDC_STATUS,
                             &if done {
-                                tr("The full report (with every device BatteryHub sees) is copied. Paste it on Discord if we ask for more details.")
+                                tr("The full report (with every device BatteryHub sees) is copied. Paste it into the issue if we ask for more details.")
                             } else {
                                 tr("Couldn't copy to the clipboard. Please try again.")
                             },

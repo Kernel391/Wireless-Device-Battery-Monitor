@@ -1,8 +1,8 @@
 //! "Request support for a device": the device list and the text of the request.
 //!
 //! The window (report_window.rs) lets the user pick a device that is not shown, and *Send* copies
-//! what is shown in the window and opens the device-requests forum on Discord. Nothing is sent
-//! from the app itself: the user pastes the request there and sends it.
+//! what is shown in the window and opens a filled-in GitHub issue. Nothing is sent from the app
+//! itself: the user checks the issue and submits it.
 //!
 //! Privacy: the request holds the device name, its type, the user's own notes and a short technical
 //! summary (vendor / product id, HID usage pages and report sizes, USB interface classes, the Windows
@@ -367,23 +367,6 @@ pub fn url_encode(s: &str) -> String {
         }
     }
     out
-}
-
-/// Where device requests are posted: the Discord invite to the device-requests forum (it joins the
-/// server if needed). The app copies the request; the user makes a post for the device and pastes it.
-pub const REQUESTS_CHANNEL: &str = "https://discord.gg/ST5YWwcCxb";
-
-/// The request as one Discord message: the title in bold, then the body. Discord takes at most
-/// 2000 characters, so a longer one is cut at a line end (the HID list is the long part).
-pub fn discord_message(title: &str, body: &str) -> String {
-    const MAX: usize = 1990;
-    let mut s = format!("**{title}**\n{body}");
-    if s.chars().count() > MAX {
-        let cut: String = s.chars().take(MAX - 2).collect();
-        let end = cut.rfind('\n').unwrap_or(cut.len());
-        s = format!("{}\n…", &cut[..end]);
-    }
-    s
 }
 
 /// Link to GitHub's "new issue" form, filled in.

@@ -14,8 +14,6 @@ in <b>under 1 MB of RAM</b> and under half a second of CPU time a minute.
 <a href="../../actions/workflows/ci.yml"><img src="../../actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 <img src="https://img.shields.io/badge/written%20in-Rust-dea584?logo=rust" alt="Written in Rust">
 <img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="GPL-3.0">
-<a href="https://discord.gg/aVp2E7a9tb"><img src="https://img.shields.io/badge/chat-Discord-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
-<a href="https://ferloom.lol/donate"><img src="https://img.shields.io/badge/support-donate-191C1F" alt="Support BatteryHub"></a>
 </p>
 
 <p align="center">
@@ -23,7 +21,6 @@ in <b>under 1 MB of RAM</b> and under half a second of CPU time a minute.
 <img src="res/screenshot-taskbar.png" width="402" alt="BatteryHub on the Windows 11 taskbar next to the notification area: headset 72%, mouse 71%">
 </p>
 
-<p align="center"><b>Questions, ideas or help: join the <a href="https://discord.gg/aVp2E7a9tb">BatteryHub Discord</a>.</b></p>
 
 > [!CAUTION]
 > ## BatteryHub is FREE. Never pay for it.
@@ -33,7 +30,7 @@ in <b>under 1 MB of RAM</b> and under half a second of CPU time a minute.
 >
 > Why this notice is here: the team found people **selling BatteryHub for money**. The owners never sold it and never would. That is also why the program says it is free after a new installation, and in its *Help* menu.
 >
-> The only official place to get it is this GitHub page: **[download the latest release](../../releases/latest)**. A [tip](https://ferloom.lol/donate) is always voluntary, never required.
+> The only official place to get it is this GitHub page: **[download the latest release](../../releases/latest)**.
 
 > [!IMPORTANT]
 > **This is a recode of krisgfx9's C++ BatteryHub**, not a fork and not the original.
@@ -45,7 +42,7 @@ in <b>under 1 MB of RAM</b> and under half a second of CPU time a minute.
 
 ## Contents
 
-[Download](#download) · [Support the project](#support-the-project) · [Problem with a new version?](#problem-with-a-new-version-downgrade-and-report-it) · [Features](#features) · [Using it](#using-it) · [Your own language](#translations-create-your-own-language) · [Setup](#setup-install--update--uninstall) · [Resource usage vs. the original](#resource-usage-vs-the-original) · [Taskbar compatibility](#taskbar-compatibility) · [Supported devices](#supported-devices) · [Unsupported devices](#unsupported-devices) · [Testing](#testing) · [Building](#building-from-source) · [Privacy](#privacy) · [Contributors](#contributors) · [License](#license)
+[Download](#download) · [Problem with a new version?](#problem-with-a-new-version-downgrade-and-report-it) · [Features](#features) · [Using it](#using-it) · [Your own language](#translations-create-your-own-language) · [Setup](#setup-install--update--uninstall) · [Resource usage vs. the original](#resource-usage-vs-the-original) · [Taskbar compatibility](#taskbar-compatibility) · [Supported devices](#supported-devices) · [Unsupported devices](#unsupported-devices) · [Testing](#testing) · [Building](#building-from-source) · [Privacy](#privacy) · [Contributors](#contributors) · [License](#license)
 
 ## Download
 
@@ -57,19 +54,6 @@ Get **`BatteryHub-Taskbar-Setup-v2.10.exe`** (or the ARM64 one, see below) from 
 - It does not interfere with the original C++ BatteryHub if you have that installed too.
 - Windows may show a SmartScreen warning because the file is not code-signed: *More info* → *Run anyway*.
 - **Smart App Control** (Windows 11) blocks unsigned programs it does not know yet and has no *Run anyway*. That is about the missing signature, not a virus found; BatteryHub cannot be installed there until the setup is signed or known to Microsoft.
-
-## Support the project
-
-BatteryHub is free and stays free. It is made by one person in their spare time, and every new device, fix and update takes hours of reading protocols and testing.
-
-If BatteryHub is useful to you, a small tip helps a lot: it **lets me spend more time on it, so new devices and updates come faster**, and it supports me directly. Any amount is appreciated, thank you!
-
-<p align="center">
-<a href="https://ferloom.lol/donate"><img src="https://img.shields.io/badge/Donate-Support%20BatteryHub-191C1F?style=for-the-badge" alt="Support BatteryHub" height="40"></a><br>
-<sub>Opens <a href="https://ferloom.lol/donate">ferloom.lol/donate</a></sub>
-</p>
-
-Not able to tip? Reporting a device, testing a new version or sharing BatteryHub helps just as much.
 
 ## Problem with a new version? Downgrade and report it
 
@@ -124,7 +108,7 @@ Your warning levels, device names, options and battery history are kept either w
 - **Delete device** (dashboard, disconnected devices): after a warning, BatteryHub forgets the device altogether: its history, statistics and settings. If it connects again, it shows up as new.
 - **Not enough room on the taskbar?** When the widget would cover task buttons, it hides on that taskbar (each monitor on its own); when no taskbar has room, the levels move to notification-area icons, said in a notification the first time only, and the widget comes back as soon as there is room.
 - **Windows 11 style menu:** the right-click menu is drawn like Windows 11's own context menus, dark or light like the taskbar.
-- **Request support for a device** from the menu: pick a device that is not shown; the request is copied with what is needed to add it, and the device-requests forum on [Discord](https://discord.gg/ST5YWwcCxb) opens: make a new post for the device and paste it there.
+- **Request support for a device** from the menu: pick a device that is not shown; a new [issue](../../issues) opens, filled in with what is needed to add it, and you submit it.
 - **Mouse DPI** on the hover card (Razer, Logitech), shown when the mouse is awake; *Appearance → Mouse DPI on the hover card* turns it off, and mice are then not asked for it; *Show DPI on the hover card* in a mouse's own menu hides it for that mouse only. Razer: the on-board stages as chips, the one in use highlighted; a left click switches to a stage, a right click → *Modify DPI* edits its value (100–20000, stored on the mouse); tried on a Viper Ultimate by its author. Logitech (HID++ `2201` / `2202`, as [Solaar](https://github.com/pwr-Solaar/Solaar) uses them): the DPI in use next to 400 / 800 / 1600 / 3200, as far as the mouse supports them; a click sets one, *Modify DPI* takes any value (the nearest supported one is used). New and not tried on a Logitech mouse here; a mouse running its on-board profile may refuse the change.
 - **Tiny:** about 1–1.5 MB of RAM (Task Manager "Memory") and about 0.2 s of CPU time per minute.
 - **One copy only:** starting BatteryHub again while it runs does nothing.
@@ -175,8 +159,8 @@ Left click does nothing (on purpose: the strip stays out of the way). **Right cl
 | *Notifications* ▸ *Low-battery sound* ▸ | **Off** by default. Plays a sound once when a device drops to 20% and once at 10% (again only after it has risen above 25% / 15%); not while charging, not for CPU / GPU / RAM. Windows' own *low battery* sound, or an imported `.wav`; *Test sound* and *Reset to Windows default*. By [huantuoshen-prog](https://github.com/huantuoshen-prog), #1013 |
 | *Settings* ▸ *Language* ▸ | **Windows language (...)** (the default, with the language it resolves to in brackets: the Windows *display* language, or English when BatteryHub has no translation for it), or one of the languages listed. The region and format setting (date, number format) does not count: with an English Windows and Polish formats, BatteryHub is in English until you pick *Polski*. *Create your own language...* and *Open the languages folder*: see [Your own language](#translations-create-your-own-language) |
 | *Settings* ▸ *Automatically start with Windows* | Adds or removes BatteryHub's autostart entry (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run\BatteryHub Taskbar`) |
-| *Help* ▸ *Request support for a device...* | Lists every device BatteryHub can see (HID, USB and Bluetooth; vendor-specific and audio devices first). Pick yours, check the name and type, add notes, and *Send* copies exactly what the window shows (name, type, your name (optional, the request is public), notes, vendor / product id, HID and USB interface summary, Windows build) and opens the device-requests forum on [BatteryHub's Discord](https://discord.gg/ST5YWwcCxb), where you make a new post for the device (its name as the title) and paste it; nothing is sent from the app. *Copy full report* copies the same plus the list of all devices. Also available as `batteryhub-taskbar.exe --report` |
-| *Help* ▸ | Also *Go to the GitHub page*, *Join the Discord server*, *BatteryHub is free and will stay free* (opens the page for a voluntary tip) |
+| *Help* ▸ *Request support for a device...* | Lists every device BatteryHub can see (HID, USB and Bluetooth; vendor-specific and audio devices first). Pick yours, check the name and type, add notes, and *Send* opens a new GitHub issue filled with exactly what the window shows (name, type, your name (optional, the issue is public), notes, vendor / product id, HID and USB interface summary, Windows build); nothing is sent until you submit it. *Copy full report* copies the same plus the list of all devices. Also available as `batteryhub-taskbar.exe --report` |
+| *Help* ▸ | Also *Go to the GitHub page* |
 | *Exit* | Closes BatteryHub |
 
 The hover card and the menu follow the taskbar theme (dark or light); the *Request support* window follows the Windows app theme.
@@ -808,7 +792,7 @@ BatteryHub has no telemetry, accounts or ads. Battery levels, history and settin
 BatteryHub itself sends nothing over the internet and does not check for updates. The only exceptions:
 
 - **CPU temperature** (off by default): switching it on installs the [PawnIO](https://pawnio.eu) driver with Microsoft's winget, unless you have it.
-- **Links in the menu** (GitHub, Discord, tip page, speed test) open in your browser. A device request is only copied; you post it yourself.
+- **Links in the menu** (GitHub, speed test) open in your browser. A device request is sent only when you submit the issue yourself.
 
 ## Contributors
 

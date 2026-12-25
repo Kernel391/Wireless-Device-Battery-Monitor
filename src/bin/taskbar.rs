@@ -451,12 +451,6 @@ const SIDE_BEFORE: u32 = 3;
 const SIDE_FREE: u32 = 4;
 /// "Help": the GitHub page.
 const ID_HELP_GITHUB: usize = 200;
-const ID_HELP_DISCORD: usize = 207;
-/// The project's Discord server (a permanent invite).
-const DISCORD_URL: &str = "https://discord.gg/aVp2E7a9tb";
-/// "BatteryHub is free and will stay free": opens the page for a tip.
-const ID_HELP_FREE: usize = 208;
-const SUPPORT_URL: &str = "https://ferloom.lol/donate";
 const SPEED_TEST_URL: &str = "https://speed.cloudflare.com/";
 /// "Show the icon when no device is connected".
 const ID_SHOW_EMPTY: usize = 210;
@@ -8773,7 +8767,7 @@ fn message(owner: HWND, text: &str, style: MESSAGEBOX_STYLE) -> MESSAGEBOX_RESUL
 
 /// Opens an approved public page in the default browser.
 fn open_url(url: &str) {
-    if !url.starts_with("https://github.com/") && url != DISCORD_URL && url != SUPPORT_URL && url != SPEED_TEST_URL {
+    if !url.starts_with("https://github.com/") && url != SPEED_TEST_URL {
         return;
     }
     unsafe {
@@ -10332,10 +10326,6 @@ unsafe fn show_menu_once(
                 let _ = AppendMenuW(sub, MF_SEPARATOR, 0, windows::core::PCWSTR::null());
                 let _ = AppendMenuW(sub, MF_STRING, ID_HELP_GITHUB, &windows::core::HSTRING::from(tr("Go to the GitHub page")));
                 icons.set(sub, ID_HELP_GITHUB as u32, false, ui::glyph::INFO);
-                let _ = AppendMenuW(sub, MF_STRING, ID_HELP_DISCORD, &windows::core::HSTRING::from(tr("Join the Discord server")));
-                icons.set(sub, ID_HELP_DISCORD as u32, false, ui::glyph::CHAT);
-                let _ = AppendMenuW(sub, MF_STRING, ID_HELP_FREE, &windows::core::HSTRING::from(format!("{}  ♥", tr("BatteryHub is free and will stay free"))));
-                icons.set(sub, ID_HELP_FREE as u32, false, ui::glyph::HEART);
                 let n = GetMenuItemCount(Some(menu));
                 let _ = AppendMenuW(menu, MF_STRING | MF_POPUP, sub.0 as usize, &windows::core::HSTRING::from(tr("Help")));
                 icons.set(menu, n as u32, true, ui::glyph::INFO);
@@ -10506,8 +10496,6 @@ unsafe fn show_menu_once(
                     });
                 }
                 ID_HELP_GITHUB => open_url(&format!("https://github.com/{}", batteryhub::REPO)),
-                ID_HELP_DISCORD => open_url(DISCORD_URL),
-                ID_HELP_FREE => open_url(SUPPORT_URL),
                 ID_COMPACT => {
                     with_app(|a| {
                         a.set_look(target, None, |l| l.compact = !l.compact);
