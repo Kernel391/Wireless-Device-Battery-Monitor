@@ -19,6 +19,7 @@ Already installed? Run the new setup and click **Update**. Your settings and aut
 
 - **Discord and donation links**, in the program and in the README.
 - **Send feedback...** and **Request support for a device...** with their windows.
+- **The `BatteryHub.log` file** is no longer written.
 
 ### Changed
 
