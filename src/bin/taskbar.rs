@@ -327,8 +327,6 @@ const MIN_GRACE_SEC: u64 = 150;
 const ID_EXIT: usize = 1;
 const ID_REFRESH_DEVICES: usize = 2;
 const ID_REFRESH_LEVELS: usize = 3;
-const ID_REQUEST: usize = 5;
-const ID_FEEDBACK: usize = 560;
 const ID_HIDE_SIGN: usize = 561;
 const ID_AUTOSTART: usize = 6;
 const ID_BACKGROUND: usize = 8;
@@ -10316,14 +10314,9 @@ unsafe fn show_menu_once(
                 let _ = AppendMenuW(menu, MF_STRING | MF_POPUP, settings_menu.0 as usize, &windows::core::HSTRING::from(tr("Settings")));
                 icons.set(menu, n as u32, true, ui::glyph::SETTINGS);
             }
-            // Help: device requests, feedback and the project's pages.
+            // Help: the project's page.
             if let Ok(sub) = CreatePopupMenu() {
                 ui::MenuIcons::check_or_icon(sub);
-                let _ = AppendMenuW(sub, MF_STRING, ID_REQUEST, &windows::core::HSTRING::from(tr("Request support for a device...")));
-                icons.set(sub, ID_REQUEST as u32, false, ui::glyph::MAIL);
-                let _ = AppendMenuW(sub, MF_STRING, ID_FEEDBACK, &windows::core::HSTRING::from(tr("Send feedback...")));
-                icons.set(sub, ID_FEEDBACK as u32, false, ui::glyph::CHAT);
-                let _ = AppendMenuW(sub, MF_SEPARATOR, 0, windows::core::PCWSTR::null());
                 let _ = AppendMenuW(sub, MF_STRING, ID_HELP_GITHUB, &windows::core::HSTRING::from(tr("Go to the GitHub page")));
                 icons.set(sub, ID_HELP_GITHUB as u32, false, ui::glyph::INFO);
                 let n = GetMenuItemCount(Some(menu));
@@ -10586,8 +10579,6 @@ unsafe fn show_menu_once(
                         a.sync_mirrors();
                     });
                 }
-                ID_REQUEST => batteryhub::report_window::show(),
-                ID_FEEDBACK => batteryhub::report_window::show_feedback(),
                 ID_LANG_AUTO => set_language(""),
                 id if (ID_LANG_FIRST..=ID_LANG_LAST).contains(&id) => {
                     if let Some((code, _)) = languages.get(id - ID_LANG_FIRST) {
@@ -12739,12 +12730,6 @@ fn main() {
             _ => {}
         }
         batteryhub::i18n::set_language(&language_choice());
-        // `--report`: only the "Request support for a device" window (also while BatteryHub runs).
-        if std::env::args().any(|a| a == "--report" || a == "--feedback") {
-            let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-            batteryhub::report_window::run_standalone();
-            return;
-        }
         // `--listen VID:PID`: diagnostic recording of a device's HID reports (see listen.rs).
         let args: Vec<String> = std::env::args().collect();
         // `--dashboard <tab> <device>` / `--rename <device>`: windows opened from the device menu,
@@ -12883,10 +12868,6 @@ fn main() {
 
         let mut msg = MSG::default();
         while GetMessageW(&mut msg, None, 0, 0).as_bool() {
-            // Tab / Enter / Esc in the "Request support for a device" window.
-            if batteryhub::report_window::pre_translate(&msg) {
-                continue;
-            }
             // Enter saves / Esc closes the in-place DPI editor.
             if batteryhub::dpi_inline::pre_translate(&msg) {
                 continue;

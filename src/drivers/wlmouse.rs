@@ -171,7 +171,7 @@ pub fn poll(ctx: &mut PollContext) {
         let cable = receiver_of(pid);
         let mouse = cable.unwrap_or(pid);
         let name = model(mouse).map(String::from).unwrap_or_else(|| {
-            let n = crate::report::clean_name(&hid::product_string(&colls[0]));
+            let n = crate::util::clean_name(&hid::product_string(&colls[0]));
             if n.is_empty() || n == "?" { "WLmouse mouse".into() } else { n }
         });
         let found = colls.iter().find_map(query);
@@ -221,7 +221,7 @@ fn poll_4k(ctx: &mut PollContext, vid: u16, pid: u16, found_by: &mut Vec<(Device
         return;
     };
     let name = model(mouse).map(String::from).unwrap_or_else(|| {
-        let n = crate::report::clean_name(&hid::product_string(&colls[0]));
+        let n = crate::util::clean_name(&hid::product_string(&colls[0]));
         if n.is_empty() || n == "?" { "WLmouse mouse".into() } else { n }
     });
     let base = DeviceStatus {

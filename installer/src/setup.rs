@@ -195,7 +195,7 @@ pub fn apps_values(ed: &Edition, dir: &Path, exe: &Path, setup: &Path, version: 
         ("UninstallString", format!("{quoted} /uninstall")),
         ("QuietUninstallString", format!("{quoted} /uninstall /S")),
         ("URLInfoAbout", format!("https://github.com/{}", batteryhub::REPO)),
-        ("HelpLink", format!("https://github.com/{}/issues", batteryhub::REPO)),
+        ("HelpLink", format!("https://github.com/{}", batteryhub::REPO)),
         ("Comments", ed.description.to_string()),
     ]
 }

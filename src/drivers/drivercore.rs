@@ -125,7 +125,7 @@ pub fn poll(ctx: &mut PollContext) {
         let name = if shared_aurora {
             "LAMZU Aurora 8K Receiver".into()
         } else {
-            let product = crate::report::clean_name(&hid::product_string(&colls[0]));
+            let product = crate::util::clean_name(&hid::product_string(&colls[0]));
             if product.is_empty() || product == "?" { format!("Mouse {}", hex4(pid)) } else { product }
         };
         let base = DeviceStatus {

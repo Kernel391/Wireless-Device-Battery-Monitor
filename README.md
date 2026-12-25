@@ -63,12 +63,6 @@ If something breaks after an update, you can always go back to an older version:
 
 Your warning levels, device names, options and battery history are kept either way.
 
-**Please also report the problem** in [**Issues**](../../issues/new) so it can be fixed in the next version. It helps to include:
-
-- the version that has the problem and the one that works (both are shown at the top of the setup window);
-- Windows version and taskbar (Windows 11, Windows 10, ExplorerPatcher: normal or small taskbar);
-- your devices (e.g. "Logitech PRO 2 LIGHTSPEED on its receiver", "AirPods over Bluetooth");
-- what happened and what you expected, ideally with a screenshot of the taskbar.
 
 ## Features
 
@@ -108,7 +102,6 @@ Your warning levels, device names, options and battery history are kept either w
 - **Delete device** (dashboard, disconnected devices): after a warning, BatteryHub forgets the device altogether: its history, statistics and settings. If it connects again, it shows up as new.
 - **Not enough room on the taskbar?** When the widget would cover task buttons, it hides on that taskbar (each monitor on its own); when no taskbar has room, the levels move to notification-area icons, said in a notification the first time only, and the widget comes back as soon as there is room.
 - **Windows 11 style menu:** the right-click menu is drawn like Windows 11's own context menus, dark or light like the taskbar.
-- **Request support for a device** from the menu: pick a device that is not shown; a new [issue](../../issues) opens, filled in with what is needed to add it, and you submit it.
 - **Mouse DPI** on the hover card (Razer, Logitech), shown when the mouse is awake; *Appearance → Mouse DPI on the hover card* turns it off, and mice are then not asked for it; *Show DPI on the hover card* in a mouse's own menu hides it for that mouse only. Razer: the on-board stages as chips, the one in use highlighted; a left click switches to a stage, a right click → *Modify DPI* edits its value (100–20000, stored on the mouse); tried on a Viper Ultimate by its author. Logitech (HID++ `2201` / `2202`, as [Solaar](https://github.com/pwr-Solaar/Solaar) uses them): the DPI in use next to 400 / 800 / 1600 / 3200, as far as the mouse supports them; a click sets one, *Modify DPI* takes any value (the nearest supported one is used). New and not tried on a Logitech mouse here; a mouse running its on-board profile may refuse the change.
 - **Tiny:** about 1–1.5 MB of RAM (Task Manager "Memory") and about 0.2 s of CPU time per minute.
 - **One copy only:** starting BatteryHub again while it runs does nothing.
@@ -159,11 +152,10 @@ Left click does nothing (on purpose: the strip stays out of the way). **Right cl
 | *Notifications* ▸ *Low-battery sound* ▸ | **Off** by default. Plays a sound once when a device drops to 20% and once at 10% (again only after it has risen above 25% / 15%); not while charging, not for CPU / GPU / RAM. Windows' own *low battery* sound, or an imported `.wav`; *Test sound* and *Reset to Windows default*. By [huantuoshen-prog](https://github.com/huantuoshen-prog), #1013 |
 | *Settings* ▸ *Language* ▸ | **Windows language (...)** (the default, with the language it resolves to in brackets: the Windows *display* language, or English when BatteryHub has no translation for it), or one of the languages listed. The region and format setting (date, number format) does not count: with an English Windows and Polish formats, BatteryHub is in English until you pick *Polski*. *Create your own language...* and *Open the languages folder*: see [Your own language](#translations-create-your-own-language) |
 | *Settings* ▸ *Automatically start with Windows* | Adds or removes BatteryHub's autostart entry (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run\BatteryHub Taskbar`) |
-| *Help* ▸ *Request support for a device...* | Lists every device BatteryHub can see (HID, USB and Bluetooth; vendor-specific and audio devices first). Pick yours, check the name and type, add notes, and *Send* opens a new GitHub issue filled with exactly what the window shows (name, type, your name (optional, the issue is public), notes, vendor / product id, HID and USB interface summary, Windows build); nothing is sent until you submit it. *Copy full report* copies the same plus the list of all devices. Also available as `batteryhub-taskbar.exe --report` |
 | *Help* ▸ | Also *Go to the GitHub page* |
 | *Exit* | Closes BatteryHub |
 
-The hover card and the menu follow the taskbar theme (dark or light); the *Request support* window follows the Windows app theme.
+The hover card and the menu follow the taskbar theme (dark or light).
 
 **When a device comes or goes** (with *Refresh when a device connects or disconnects* on):
 
@@ -203,7 +195,6 @@ BatteryHub comes in 22 languages (the files are in [`lang/`](lang)). If yours is
 
 A finished or improved language can become part of BatteryHub for everyone:
 
-- **As an issue (no Git needed):** open a [**new issue**](../../issues/new) titled e.g. *Language: Română*, attach your `.txt` file (drag it into the text box) and write which language it is, so it can be added in a next version.
 - **As a pull request:** add the file to [`lang/`](lang) as `<code>.txt` (e.g. `lang/ro.txt`) and add it to the list of built-in languages in [`src/i18n.rs`](src/i18n.rs). `cargo test` checks that the file contains every text and keeps all placeholders.
 
 ## Setup: Install / Update / Uninstall
@@ -591,7 +582,7 @@ If the slots are hidden, separated, or too narrow for the strip, BatteryHub uses
 | Ninjutso Sora V2 8K | 8K receivers `1915:AE8A` / `1915:AE8C`, two read-only feature reports (as in [myfinder-device-battery](https://github.com/wushuai0802/myfinder-device-battery)); not tried on hardware here |
 | JBL Quantum 520 / 650 / 850 / 950 (and X) | Dongles `0ECB:2125` / `213B` / `2127` / `213E` / `218D` / `21A7` / `219A` and their cables `2126` / `213D` / `2128` / `2140` / `218E` / `21A9` / `219B`: level and charging (from the original C++ BatteryHub, checked there on a Quantum 650); not tried on hardware here |
 
-Device not shown? Use *Request support for a device...* in the right-click menu (see above). More brands from the original project can be added as one file each in `src/drivers/`; pull requests are welcome (the ROCCAT, FNATIC BOLT and HyperX Cloud Flight drivers came from them). Devices can be excluded with `HKCU\Software\WirelessBattery\IgnoreDevices` (`VID:PID` list, the same setting as the original).
+More brands from the original project can be added as one file each in `src/drivers/`; pull requests are welcome (the ROCCAT, FNATIC BOLT and HyperX Cloud Flight drivers came from them). Devices can be excluded with `HKCU\Software\WirelessBattery\IgnoreDevices` (`VID:PID` list, the same setting as the original).
 
 ## Unsupported devices
 
@@ -792,7 +783,7 @@ BatteryHub has no telemetry, accounts or ads. Battery levels, history and settin
 BatteryHub itself sends nothing over the internet and does not check for updates. The only exceptions:
 
 - **CPU temperature** (off by default): switching it on installs the [PawnIO](https://pawnio.eu) driver with Microsoft's winget, unless you have it.
-- **Links in the menu** (GitHub, speed test) open in your browser. A device request is sent only when you submit the issue yourself.
+- **Links in the menu** (GitHub, speed test) open in your browser.
 
 ## Contributors
 

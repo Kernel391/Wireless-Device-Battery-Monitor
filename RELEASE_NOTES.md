@@ -18,11 +18,11 @@ Already installed? Run the new setup and click **Update**. Your settings and aut
 - **Updates from inside the program:** *Check for updates...*, the automatic check, silent installs, *Install another version...* and the list of releases in the *Help* menu, and the version list in the setup. BatteryHub no longer connects to GitHub. New versions are installed by running their setup.
 
 - **Discord and donation links**, in the program and in the README.
+- **Send feedback...** and **Request support for a device...** with their windows.
 
 ### Changed
 
-- **Device requests are GitHub issues:** *Send* opens a filled-in issue.
-- **Links lead to this repository** (*Go to the GitHub page*, *Send feedback...*, the entry in Settings > Apps).
+- **Links lead to this repository** (*Go to the GitHub page*, the entry in Settings > Apps).
 
 ## New in v2.9.1
 

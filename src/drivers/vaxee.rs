@@ -68,7 +68,7 @@ pub fn poll(ctx: &mut PollContext) {
         if colls.is_empty() {
             continue;
         }
-        let product = crate::report::clean_name(&hid::product_string(&colls[0]));
+        let product = crate::util::clean_name(&hid::product_string(&colls[0]));
         let base = DeviceStatus {
             key: format!("vaxee:{}", hex4(pid)),
             name: if product.is_empty() || product == "?" { "VAXEE mouse".into() } else { product },
